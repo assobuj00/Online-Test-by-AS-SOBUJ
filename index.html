@@ -498,20 +498,26 @@
         let isCloudMode = false;
         let db = null;
 
-        try {
-            if (window.firebase && firebaseConfig.apiKey && firebaseConfig.databaseURL) {
-                firebase.initializeApp(firebaseConfig);
-                db = firebase.database();
-                isCloudMode = true;
-                const badge = document.getElementById('cloud-status-badge');
-                if (badge) {
-                    badge.className = "text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-semibold";
-                    badge.innerHTML = '<i class="fa-solid fa-cloud-check"></i> ক্লাউড লাইভ';
+        function initFirebaseCloud() {
+            try {
+                if (window.firebase && firebaseConfig && firebaseConfig.apiKey && firebaseConfig.databaseURL) {
+                    const app = firebase.apps && firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
+                    db = firebase.database(app);
+                    isCloudMode = true;
+                    const badge = document.getElementById('cloud-status-badge');
+                    if (badge) {
+                        badge.className = "text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-semibold";
+                        badge.innerHTML = '<i class="fa-solid fa-cloud-check"></i> ক্লাউড লাইভ';
+                    }
+                    return true;
                 }
+            } catch (err) {
+                console.warn("Firebase init error:", err);
+                isCloudMode = false;
             }
-        } catch (err) {
-            console.warn("Firebase init skipped:", err);
+            return false;
         }
+        initFirebaseCloud();
 
         let settings = Object.assign({}, DEFAULT_SETTINGS, safeJSONParse('lws_exam_settings', {}));
         let questions = safeJSONParse('lws_exam_questions', DEFAULT_QUESTIONS);
@@ -597,6 +603,11 @@
                     results = [];
                 }
 
+                const badge = document.getElementById('cloud-status-badge');
+                if (badge) {
+                    badge.className = "text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-semibold";
+                    badge.innerHTML = '<i class="fa-solid fa-cloud-check"></i> ক্লাউড লাইভ';
+                }
                 updateLandingMeta();
                 if (!document.getElementById('section-admin').classList.contains('hidden')) {
                     renderResultsTable();
@@ -957,10 +968,22 @@
         };
 
         window.submitFallbackAdminModal = function() {
-            const val = document.getElementById('fallback-admin-pass').value;
+            const input = document.getElementById('fallback-admin-pass');
+            const val = input ? input.value : '';
             closeFallbackAdminModal();
             verifyAdminPassword(val);
         };
+        document.addEventListener('keydown', function(e) {
+            const modal = document.getElementById('fallback-admin-modal');
+            if (modal && !modal.classList.contains('hidden')) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    submitFallbackAdminModal();
+                } else if (e.key === 'Escape') {
+                    closeFallbackAdminModal();
+                }
+            }
+        });
 
         function verifyAdminPassword(value) {
             if (String(value || '').trim() === String(settings.adminPass || 'admin123').trim()) {
