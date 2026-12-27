@@ -1217,6 +1217,153 @@ ${opts.text || ''}`);
             notify({ title: 'সেভ হয়েছে!', text: 'পরীক্ষার সেটিংস সফলভাবে আপডেট হয়েছে।', icon: 'success' });
         };
 
+
+        function parseCSVRows(text) {
+            const rows = [];
+            let row = [];
+            let cur = '';
+            let inQuotes = false;
+            const clean = String(text || '').replace(/^\uFEFF/, '');
+
+            for (let i = 0; i < clean.length; i++) {
+                const ch = clean[i];
+                const next = clean[i + 1];
+                if (ch === '"') {
+                    if (inQuotes && next === '"') {
+                        cur += '"';
+                        i++;
+                    } else {
+                        inQuotes = !inQuotes;
+                    }
+                } else if (ch === ',' && !inQuotes) {
+                    row.push(cur);
+                    cur = '';
+                } else if ((ch === '\n' || ch === '\r') && !inQuotes) {
+                    if (ch === '\r' && next === '\n') i++;
+                    row.push(cur);
+                    if (row.some(cell => cell.trim() !== '')) rows.push(row);
+                    row = [];
+                    cur = '';
+                } else {
+                    cur += ch;
+                }
+            }
+            if (cur.length > 0 || row.length > 0) {
+                row.push(cur);
+                if (row.some(cell => cell.trim() !== '')) rows.push(row);
+            }
+            return rows;
+        }
+
+        function resolveCSVCorrectIndex(rawAns, options) {
+            const ans = String(rawAns || '').trim();
+            if (!ans) return 0;
+            const lower = ans.toLowerCase();
+            const map = {
+                'ক': 0, 'a': 0, 'option1': 0, 'opt1': 0,
+                'খ': 1, 'b': 1, 'option2': 1, 'opt2': 1,
+                'গ': 2, 'c': 2, 'option3': 2, 'opt3': 2,
+                'ঘ': 3, 'd': 3, 'option4': 3, 'opt4': 3
+            };
+            if (Object.prototype.hasOwnProperty.call(map, lower)) {
+                const idx = map[lower];
+                if (idx < options.length) return idx;
+            }
+            if (/^[1-9]\d*$/.test(lower)) {
+                const idx = parseInt(lower, 10) - 1;
+                if (idx >= 0 && idx < options.length) return idx;
+            }
+            const exactIdx = options.findIndex(o => String(o) === ans);
+            if (exactIdx >= 0) return exactIdx;
+            const trimIdx = options.findIndex(o => String(o).trim().toLowerCase() === lower);
+            return trimIdx >= 0 ? trimIdx : 0;
+        }
+
+        window.downloadDemoCSV = function () {
+            const lines = [
+                'question,option1,option2,option3,option4,answer',
+                '"HTML-এ সবচেয়ে বড় হেডিং ট্যাগ কোনটি?","<h6>","<heading>","<h1>","<head>","গ"',
+                '"বাইনারি সংখ্যা পদ্ধতির বেস কত?","8","10","16","2","4"',
+                '"CPU-এর পূর্ণরূপ কী?","Central Process Unit","Central Processing Unit","Control Processing Unit","Computer Power Unit","Central Processing Unit"'
+            ];
+            const csv = '\uFEFF' + lines.join('\r\n') + '\r\n';
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'Demo_MCQ_Questions.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        };
+
+        window.importQuestionsFromCSV = async function () {
+            const fileInput = document.getElementById('csv-question-file');
+            const file = fileInput && fileInput.files ? fileInput.files[0] : null;
+            if (!file) {
+                return notify({ title: 'ফাইল নির্বাচন করুন', text: 'আগে একটি CSV ফাইল বেছে নিন।', icon: 'warning' });
+            }
+
+            const text = await file.text();
+            const rows = parseCSVRows(text);
+            if (rows.length < 2) {
+                return notify({ title: 'খালি CSV', text: 'হেডিং এবং অন্তত ১টি প্রশ্নের সারি থাকতে হবে।', icon: 'error' });
+            }
+
+            const headers = rows[0].map(h => String(h).trim().toLowerCase().replace(/\s+/g, ''));
+            const qIdx = headers.findIndex(h => ['question', 'q', 'প্রশ্ন'].includes(h));
+            const ansIdx = headers.findIndex(h => ['answer', 'ans', 'correct', 'right_answer', 'rightanswer', 'সঠিক', 'সঠিকউত্তর'].includes(h));
+            let optIndices = headers
+                .map((h, i) => ({ h, i }))
+                .filter(item => /^(option|opt|অপশন)\d+$/.test(item.h) || ['a', 'b', 'c', 'd', 'ক', 'খ', 'গ', 'ঘ'].includes(item.h))
+                .map(item => item.i);
+
+            if (optIndices.length === 0 && rows[0].length >= 5) {
+                optIndices = [1, 2, 3, 4].filter(i => i !== qIdx && i !== ansIdx && i < rows[0].length);
+            }
+
+            if (qIdx === -1 || optIndices.length < 2 || ansIdx === -1) {
+                return notify({
+                    title: 'CSV ফরমেট মিলছে না',
+                    text: 'কলাম হেডিংয়ে question, option1, option2, option3, option4 এবং answer রাখুন।',
+                    icon: 'error'
+                });
+            }
+
+            const imported = [];
+            const baseId = Date.now();
+            rows.slice(1).forEach((r, idx) => {
+                const qText = r[qIdx] !== undefined ? String(r[qIdx]) : '';
+                const opts = optIndices.map(i => (r[i] !== undefined ? String(r[i]) : '')).filter(v => v.trim() !== '');
+                if (qText.trim() === '' || opts.length < 2) return;
+                const correctIdx = resolveCSVCorrectIndex(r[ansIdx], opts);
+                imported.push({
+                    id: baseId + idx,
+                    question: qText,
+                    options: opts,
+                    correct: correctIdx
+                });
+            });
+
+            if (imported.length === 0) {
+                return notify({ title: 'কোনো প্রশ্ন পাওয়া যায়নি', text: 'CSV ফাইলে বৈধ প্রশ্ন ও অপশন দিন।', icon: 'warning' });
+            }
+
+            const replaceExisting = Boolean(document.getElementById('csv-replace-existing')?.checked);
+            questions = replaceExisting ? imported : [...questions, ...imported];
+            await saveQuestionsToCloud();
+
+            renderAdminQuestions();
+            updateLandingMeta();
+            const summaryEl = document.getElementById('csv-upload-summary');
+            if (summaryEl) {
+                summaryEl.textContent = `${imported.length}টি প্রশ্ন হুবহু আপলোড হয়েছে (${replaceExisting ? 'আগেরগুলো বদলে' : 'আগেরগুলোর সাথে যুক্ত হয়ে'})।`;
+            }
+            if (fileInput) fileInput.value = '';
+            notify({ title: 'CSV আপলোড সফল!', text: `${imported.length}টি প্রশ্ন হুবহু যুক্ত হয়েছে।`, icon: 'success' });
+        };
+
         function renderAdminQuestions() {
             const container = document.getElementById('admin-questions-list');
             container.innerHTML = '';
