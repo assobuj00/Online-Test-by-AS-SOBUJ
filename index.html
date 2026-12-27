@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="bn">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,7 +8,9 @@
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Hind Siliguri & Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <!-- SweetAlert2 -->
@@ -29,34 +32,63 @@
             -moz-user-select: none;
             -ms-user-select: none;
         }
-        input, textarea, select {
+
+        input,
+        textarea,
+        select {
             user-select: text;
             -webkit-user-select: text;
         }
+
         .option-btn {
             transition: all 0.2s ease;
         }
+
         .option-btn:disabled {
             cursor: not-allowed;
         }
+
         .glass-card {
             background: rgba(255, 255, 255, 0.96);
             backdrop-filter: blur(10px);
             border: 1px solid rgba(226, 232, 240, 0.9);
         }
+
         .timer-pulse {
             animation: pulse 1s infinite;
         }
+
         @keyframes pulse {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.05); }
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
         }
-        ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-track { background: #f1f5f9; }
-        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
-        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
     </style>
 </head>
+
 <body class="min-h-screen flex flex-col">
 
     <!-- Navbar -->
@@ -70,23 +102,43 @@
                     <h1 class="text-lg font-bold tracking-tight leading-none" id="brand-title">Learn with SOBUJ</h1>
                     <div class="flex items-center gap-2 mt-0.5">
                         <p class="text-xs text-slate-400">অনলাইন MCQ পরীক্ষা পোর্টাল</p>
-                        <span id="cloud-status-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 font-semibold">
+                        <span id="cloud-status-badge"
+                            class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 font-semibold">
                             <i class="fa-solid fa-database"></i> লোকাল মোড
                         </span>
                     </div>
                 </div>
             </div>
             <div class="flex items-center space-x-3">
-                <div id="nav-timer-container" class="hidden items-center bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-lg">
+                <div id="nav-timer-container"
+                    class="hidden items-center bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-lg">
                     <i class="fa-regular fa-clock text-amber-400 mr-2"></i>
                     <span id="timer-display" class="font-mono font-bold text-lg text-amber-400">00:00</span>
                 </div>
-                <button onclick="openAdminAuth()" id="admin-nav-btn" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-2 rounded-lg border border-slate-700 transition flex items-center gap-1.5">
+                <button type="button" onclick="openAdminAuth()" id="admin-nav-btn"
+                    class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-2 rounded-lg border border-slate-700 transition flex items-center gap-1.5">
                     <i class="fa-solid fa-user-shield"></i> <span>টিচার / অ্যাডমিন</span>
                 </button>
             </div>
         </div>
     </nav>
+
+    <!-- Fallback Admin Login Modal (works even if SweetAlert2 CDN is blocked) -->
+    <div id="fallback-admin-modal"
+        class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 space-y-4">
+            <h3 class="text-lg font-bold text-slate-800">অ্যাডমিন / টিচার লগইন</h3>
+            <p class="text-xs text-slate-500">পাসওয়ার্ড দিন (ডিফল্ট: admin123)</p>
+            <input type="password" id="fallback-admin-pass" placeholder="পাসওয়ার্ড..."
+                class="w-full px-3 py-2.5 border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500">
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeFallbackAdminModal()"
+                    class="px-4 py-2 rounded-lg text-sm bg-slate-100 text-slate-700">বাতিল</button>
+                <button type="button" onclick="submitFallbackAdminModal()"
+                    class="px-4 py-2 rounded-lg text-sm bg-indigo-600 text-white font-semibold">লগইন</button>
+            </div>
+        </div>
+    </div>
 
     <!-- Main Container -->
     <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-8">
@@ -121,31 +173,43 @@
 
                     <!-- Rules Alert -->
                     <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-xl text-sm text-amber-900">
-                        <h3 class="font-bold mb-1 flex items-center gap-2"><i class="fa-solid fa-triangle-exclamation"></i> গুরুত্বপূর্ণ নির্দেশাবলী:</h3>
+                        <h3 class="font-bold mb-1 flex items-center gap-2"><i
+                                class="fa-solid fa-triangle-exclamation"></i> গুরুত্বপূর্ণ নির্দেশাবলী:</h3>
                         <ul class="list-disc list-inside space-y-1 text-xs md:text-sm">
-                            <li>প্রতিটি প্রশ্নের জন্য <strong>শুধুমাত্র একবারই</strong> অপশন সিলেক্ট করতে পারবেন। সিলেক্ট করার পর বাকি অপশন লক হয়ে যাবে।</li>
-                            <li>নির্ধারিত সময় শেষ হলে যতটুকু উত্তর করেছেন ততটুকুই <strong>অটো-সাবমিট</strong> হয়ে যাবে।</li>
-                            <li>পরীক্ষা চলাকালীন ট্যাব পরিবর্তন করলে বা পেজ মিনিমাইজ করলে সতর্কতা (Warning) দেওয়া হবে। ৩ বার অতিক্রম করলে পরীক্ষা অটো-সাবমিট হবে।</li>
+                            <li>প্রতিটি প্রশ্নের জন্য <strong>শুধুমাত্র একবারই</strong> অপশন সিলেক্ট করতে পারবেন।
+                                সিলেক্ট করার পর বাকি অপশন লক হয়ে যাবে।</li>
+                            <li>নির্ধারিত সময় শেষ হলে যতটুকু উত্তর করেছেন ততটুকুই <strong>অটো-সাবমিট</strong> হয়ে যাবে।
+                            </li>
+                            <li>পরীক্ষা চলাকালীন ট্যাব পরিবর্তন করলে বা পেজ মিনিমাইজ করলে সতর্কতা (Warning) দেওয়া হবে। ৩
+                                বার অতিক্রম করলে পরীক্ষা অটো-সাবমিট হবে।</li>
                         </ul>
                     </div>
 
                     <!-- Student Form -->
                     <form id="start-exam-form" class="space-y-4">
+                        <div id="landing-error-msg"
+                            class="hidden bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-2.5 rounded-xl">
+                        </div>
                         <div>
-                            <label class="block text-sm font-semibold text-slate-700 mb-1">শিক্ষার্থীর পূর্ণ নাম <span class="text-red-500">*</span></label>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">শিক্ষার্থীর পূর্ণ নাম <span
+                                    class="text-red-500">*</span></label>
                             <div class="relative">
                                 <i class="fa-regular fa-user absolute left-3.5 top-3.5 text-slate-400"></i>
-                                <input type="text" id="student-name" required placeholder="যেমন: মো: রাকিবুল ইসলাম" class="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition">
+                                <input type="text" id="student-name" required placeholder="যেমন: মো: রাকিবুল ইসলাম"
+                                    class="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition">
                             </div>
                         </div>
                         <div>
-                            <label class="block text-sm font-semibold text-slate-700 mb-1">রোল নম্বর <span class="text-red-500">*</span></label>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">রোল নম্বর <span
+                                    class="text-red-500">*</span></label>
                             <div class="relative">
                                 <i class="fa-solid fa-id-badge absolute left-3.5 top-3.5 text-slate-400"></i>
-                                <input type="text" id="student-roll" required placeholder="যেমন: ১০১" class="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition">
+                                <input type="text" id="student-roll" required placeholder="যেমন: ১০১"
+                                    class="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition">
                             </div>
                         </div>
-                        <button type="submit" id="start-btn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl shadow-lg hover:shadow-indigo-500/30 transition flex items-center justify-center gap-2 text-lg">
+                        <button type="submit" id="start-btn"
+                            class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl shadow-lg hover:shadow-indigo-500/30 transition flex items-center justify-center gap-2 text-lg">
                             <span>পরীক্ষা শুরু করুন</span>
                             <i class="fa-solid fa-arrow-right"></i>
                         </button>
@@ -156,15 +220,17 @@
 
         <!-- 2. EXAM SECTION -->
         <section id="section-exam" class="hidden space-y-6">
-            <!-- Student Bar & Progress -->
-            <div class="glass-card rounded-xl p-4 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div
+                class="glass-card rounded-xl p-4 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-lg">
+                    <div
+                        class="w-10 h-10 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-lg">
                         <i class="fa-solid fa-user-graduate"></i>
                     </div>
                     <div>
                         <div class="font-bold text-slate-800" id="display-student-name">-</div>
-                        <div class="text-xs text-slate-500">রোল: <span id="display-student-roll" class="font-semibold text-slate-700">-</span></div>
+                        <div class="text-xs text-slate-500">রোল: <span id="display-student-roll"
+                                class="font-semibold text-slate-700">-</span></div>
                     </div>
                 </div>
                 <div class="flex-grow max-w-md">
@@ -173,23 +239,26 @@
                         <span id="progress-text">0 / 0</span>
                     </div>
                     <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
-                        <div id="progress-bar" class="bg-indigo-600 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+                        <div id="progress-bar" class="bg-indigo-600 h-2.5 rounded-full transition-all duration-300"
+                            style="width: 0%"></div>
                     </div>
                 </div>
                 <div class="flex items-center gap-2">
-                    <span id="tab-warning-badge" class="hidden bg-red-100 text-red-700 border border-red-200 text-xs font-bold px-2.5 py-1 rounded-lg">
+                    <span id="tab-warning-badge"
+                        class="hidden bg-red-100 text-red-700 border border-red-200 text-xs font-bold px-2.5 py-1 rounded-lg">
                         <i class="fa-solid fa-shield-halved"></i> সতর্কতা: <span id="tab-warning-count">0</span>/3
                     </span>
                 </div>
             </div>
 
-            <!-- Questions Container -->
             <div id="questions-container" class="space-y-5"></div>
 
-            <!-- Submit Button -->
-            <div class="glass-card rounded-xl p-5 shadow-md flex flex-col sm:flex-row items-center justify-between gap-4">
-                <p class="text-sm text-slate-600"><i class="fa-solid fa-circle-info text-indigo-600 mr-1"></i> সব প্রশ্নের উত্তর দেওয়া শেষ হলে নিচের সাবমিট বাটনে ক্লিক করুন।</p>
-                <button onclick="confirmSubmitExam()" class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-8 py-3 rounded-xl shadow-lg hover:shadow-emerald-500/30 transition flex items-center justify-center gap-2">
+            <div
+                class="glass-card rounded-xl p-5 shadow-md flex flex-col sm:flex-row items-center justify-between gap-4">
+                <p class="text-sm text-slate-600"><i class="fa-solid fa-circle-info text-indigo-600 mr-1"></i> সব
+                    প্রশ্নের উত্তর দেওয়া শেষ হলে নিচের সাবমিট বাটনে ক্লিক করুন।</p>
+                <button type="button" onclick="confirmSubmitExam()"
+                    class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-8 py-3 rounded-xl shadow-lg hover:shadow-emerald-500/30 transition flex items-center justify-center gap-2">
                     <i class="fa-solid fa-paper-plane"></i>
                     <span>উত্তরপত্র সাবমিট করুন</span>
                 </button>
@@ -199,21 +268,29 @@
         <!-- 3. THANK YOU SECTION -->
         <section id="section-thankyou" class="hidden max-w-lg mx-auto text-center">
             <div class="glass-card rounded-2xl shadow-xl p-8 space-y-5">
-                <div class="w-20 h-20 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto text-4xl shadow-inner">
+                <div
+                    class="w-20 h-20 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto text-4xl shadow-inner">
                     <i class="fa-solid fa-check-double"></i>
                 </div>
                 <div>
                     <h2 class="text-2xl font-bold text-slate-800">ধন্যবাদ! আপনার পরীক্ষা সফলভাবে জমা হয়েছে</h2>
-                    <p class="text-slate-500 text-sm mt-2" id="submit-reason-text">আপনার উত্তরপত্র সার্ভারে সংরক্ষণ করা হয়েছে।</p>
+                    <p class="text-slate-500 text-sm mt-2" id="submit-reason-text">আপনার উত্তরপত্র সার্ভারে সংরক্ষণ করা
+                        হয়েছে।</p>
                 </div>
                 <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-left text-sm space-y-2">
-                    <div class="flex justify-between"><span class="text-slate-500">শিক্ষার্থীর নাম:</span> <span class="font-bold text-slate-800" id="ty-name">-</span></div>
-                    <div class="flex justify-between"><span class="text-slate-500">রোল নম্বর:</span> <span class="font-bold text-slate-800" id="ty-roll">-</span></div>
-                    <div class="flex justify-between"><span class="text-slate-500">উত্তর দেওয়া হয়েছে:</span> <span class="font-bold text-indigo-600" id="ty-answered">-</span></div>
-                    <div class="flex justify-between"><span class="text-slate-500">জমা দেওয়ার সময়:</span> <span class="font-bold text-slate-700" id="ty-time">-</span></div>
+                    <div class="flex justify-between"><span class="text-slate-500">শিক্ষার্থীর নাম:</span> <span
+                            class="font-bold text-slate-800" id="ty-name">-</span></div>
+                    <div class="flex justify-between"><span class="text-slate-500">রোল নম্বর:</span> <span
+                            class="font-bold text-slate-800" id="ty-roll">-</span></div>
+                    <div class="flex justify-between"><span class="text-slate-500">উত্তর দেওয়া হয়েছে:</span> <span
+                            class="font-bold text-indigo-600" id="ty-answered">-</span></div>
+                    <div class="flex justify-between"><span class="text-slate-500">জমা দেওয়ার সময়:</span> <span
+                            class="font-bold text-slate-700" id="ty-time">-</span></div>
                 </div>
-                <p class="text-xs text-slate-400">আপনার শিক্ষক ফলাফল প্রকাশ করলে তা জানতে পারবেন। আপনি এখন এই পেজটি বন্ধ করতে পারেন।</p>
-                <button onclick="resetToLanding()" class="text-sm text-indigo-600 hover:underline font-medium">
+                <p class="text-xs text-slate-400">আপনার শিক্ষক ফলাফল প্রকাশ করলে তা জানতে পারবেন। আপনি এখন এই পেজটি বন্ধ
+                    করতে পারেন।</p>
+                <button type="button" onclick="resetToLanding()"
+                    class="text-sm text-indigo-600 hover:underline font-medium">
                     <i class="fa-solid fa-house mr-1"></i> মূল পেজে ফিরে যান
                 </button>
             </div>
@@ -221,21 +298,26 @@
 
         <!-- 4. ADMIN DASHBOARD SECTION -->
         <section id="section-admin" class="hidden space-y-6">
-            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+            <div
+                class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
                 <div>
                     <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
                         <i class="fa-solid fa-chalkboard-user text-indigo-600"></i> অ্যাডমিন ও টিচার ড্যাশবোর্ড
                     </h2>
-                    <p class="text-xs text-slate-500">সবার লাইভ রেজাল্ট দেখুন, PDF ডাউনলোড করুন এবং প্রশ্ন আপলোড করুন</p>
+                    <p class="text-xs text-slate-500">সবার লাইভ রেজাল্ট দেখুন, PDF ডাউনলোড করুন এবং প্রশ্ন আপলোড করুন
+                    </p>
                 </div>
                 <div class="flex flex-wrap gap-2">
-                    <button onclick="switchAdminTab('results')" id="tab-btn-results" class="px-4 py-2 rounded-lg text-sm font-semibold bg-indigo-600 text-white transition">
+                    <button type="button" onclick="switchAdminTab('results')" id="tab-btn-results"
+                        class="px-4 py-2 rounded-lg text-sm font-semibold bg-indigo-600 text-white transition">
                         <i class="fa-solid fa-square-poll-vertical mr-1"></i> রেজাল্ট শিট
                     </button>
-                    <button onclick="switchAdminTab('questions')" id="tab-btn-questions" class="px-4 py-2 rounded-lg text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                    <button type="button" onclick="switchAdminTab('questions')" id="tab-btn-questions"
+                        class="px-4 py-2 rounded-lg text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
                         <i class="fa-solid fa-file-circle-question mr-1"></i> প্রশ্ন ও সেটিংস
                     </button>
-                    <button onclick="resetToLanding()" class="px-4 py-2 rounded-lg text-sm font-semibold bg-red-50 text-red-600 hover:bg-red-100 transition">
+                    <button type="button" onclick="resetToLanding()"
+                        class="px-4 py-2 rounded-lg text-sm font-semibold bg-red-50 text-red-600 hover:bg-red-100 transition">
                         <i class="fa-solid fa-right-from-bracket mr-1"></i> বের হোন
                     </button>
                 </div>
@@ -243,21 +325,28 @@
 
             <!-- Admin Tab: Results -->
             <div id="admin-tab-results" class="space-y-4">
-                <div class="flex flex-wrap justify-between items-center gap-3 bg-white p-4 rounded-xl border border-slate-200">
+                <div
+                    class="flex flex-wrap justify-between items-center gap-3 bg-white p-4 rounded-xl border border-slate-200">
                     <div class="text-sm font-semibold text-slate-700 flex items-center gap-2">
-                        <span>মোট পরীক্ষার্থী: <span id="admin-total-students" class="text-indigo-600 font-bold text-base">0</span> জন</span>
-                        <button onclick="fetchAllDataFromCloud()" class="text-xs bg-indigo-50 text-indigo-600 hover:bg-indigo-100 px-2.5 py-1 rounded-lg border border-indigo-200 transition" title="রিফ্রেশ করুন">
+                        <span>মোট পরীক্ষার্থী: <span id="admin-total-students"
+                                class="text-indigo-600 font-bold text-base">0</span> জন</span>
+                        <button type="button" onclick="fetchAllDataFromCloud()"
+                            class="text-xs bg-indigo-50 text-indigo-600 hover:bg-indigo-100 px-2.5 py-1 rounded-lg border border-indigo-200 transition"
+                            title="রিফ্রেশ করুন">
                             <i class="fa-solid fa-rotate"></i> রিফ্রেশ
                         </button>
                     </div>
                     <div class="flex flex-wrap gap-2">
-                        <button onclick="exportResultsPDF()" class="bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-lg shadow transition flex items-center gap-1.5">
+                        <button type="button" onclick="exportResultsPDF()"
+                            class="bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-lg shadow transition flex items-center gap-1.5">
                             <i class="fa-solid fa-file-pdf"></i> PDF রেজাল্ট শিট ডাউনলোড
                         </button>
-                        <button onclick="exportResultsCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-lg shadow transition flex items-center gap-1.5">
+                        <button type="button" onclick="exportResultsCSV()"
+                            class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-lg shadow transition flex items-center gap-1.5">
                             <i class="fa-solid fa-file-csv"></i> CSV / Excel
                         </button>
-                        <button onclick="clearAllResults()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs sm:text-sm font-semibold px-3 py-2 rounded-lg transition">
+                        <button type="button" onclick="clearAllResults()"
+                            class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs sm:text-sm font-semibold px-3 py-2 rounded-lg transition">
                             <i class="fa-solid fa-trash-can"></i> মুছুন
                         </button>
                     </div>
@@ -267,7 +356,8 @@
                 <div id="pdf-export-area" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
                     <div class="text-center border-b border-slate-200 pb-4 mb-4">
                         <h3 class="text-xl font-bold text-slate-900" id="pdf-brand">Learn with SOBUJ</h3>
-                        <p class="text-sm font-semibold text-indigo-700" id="pdf-exam-name">HSC ICT - অধ্যায়ভিত্তিক MCQ পরীক্ষা</p>
+                        <p class="text-sm font-semibold text-indigo-700" id="pdf-exam-name">HSC ICT - অধ্যায়ভিত্তিক MCQ
+                            পরীক্ষা</p>
                         <p class="text-xs text-slate-500 mt-1">ফলাফল প্রকাশের তারিখ: <span id="pdf-date">-</span></p>
                     </div>
                     <div class="overflow-x-auto">
@@ -292,21 +382,25 @@
 
             <!-- Admin Tab: Questions & Settings -->
             <div id="admin-tab-questions" class="hidden space-y-6">
-                <!-- Exam Settings Form -->
                 <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
-                    <h3 class="font-bold text-slate-800 border-b pb-2"><i class="fa-solid fa-sliders text-indigo-600 mr-2"></i>পরীক্ষার সেটিংস</h3>
+                    <h3 class="font-bold text-slate-800 border-b pb-2"><i
+                            class="fa-solid fa-sliders text-indigo-600 mr-2"></i>পরীক্ষার সেটিংস</h3>
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <div>
                             <label class="block text-xs font-semibold text-slate-600 mb-1">পরীক্ষার শিরোনাম</label>
-                            <input type="text" id="setting-title" class="w-full px-3 py-2 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                            <input type="text" id="setting-title"
+                                class="w-full px-3 py-2 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-indigo-500">
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-600 mb-1">সময় (মিনিট)</label>
-                            <input type="number" id="setting-duration" min="1" class="w-full px-3 py-2 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                            <input type="number" id="setting-duration" min="1"
+                                class="w-full px-3 py-2 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-indigo-500">
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">অ্যাডমিন পাসওয়ার্ড পরিবর্তন</label>
-                            <input type="password" id="setting-password" placeholder="নতুন পাসওয়ার্ড দিন (ঐচ্ছিক)" class="w-full px-3 py-2 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">অ্যাডমিন পাসওয়ার্ড
+                                পরিবর্তন</label>
+                            <input type="password" id="setting-password" placeholder="নতুন পাসওয়ার্ড দিন (ঐচ্ছিক)"
+                                class="w-full px-3 py-2 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-indigo-500">
                         </div>
                     </div>
                     <div class="flex items-center justify-between pt-2">
@@ -314,43 +408,51 @@
                             <input type="checkbox" id="setting-shuffle" class="w-4 h-4 text-indigo-600 rounded">
                             প্রশ্নগুলো এলোমেলো (Shuffle) করে দেখাও
                         </label>
-                        <button onclick="saveExamSettings()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-5 py-2 rounded-lg transition">
+                        <button type="button" onclick="saveExamSettings()"
+                            class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-5 py-2 rounded-lg transition">
                             সেটিংস সেভ করুন
                         </button>
                     </div>
                 </div>
 
-                <!-- Add New Question Form -->
                 <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
-                    <h3 class="font-bold text-slate-800 border-b pb-2"><i class="fa-solid fa-plus-circle text-emerald-600 mr-2"></i>নতুন প্রশ্ন যুক্ত করুন</h3>
+                    <h3 class="font-bold text-slate-800 border-b pb-2"><i
+                            class="fa-solid fa-plus-circle text-emerald-600 mr-2"></i>নতুন প্রশ্ন যুক্ত করুন</h3>
                     <div class="space-y-3">
-                        <input type="text" id="new-q-text" placeholder="এখানে প্রশ্নটি লিখুন..." class="w-full px-3 py-2.5 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                        <input type="text" id="new-q-text" placeholder="এখানে প্রশ্নটি লিখুন..."
+                            class="w-full px-3 py-2.5 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-indigo-500">
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                            <input type="text" id="new-opt-0" placeholder="অপশন ক (A)" class="px-3 py-2 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-indigo-500">
-                            <input type="text" id="new-opt-1" placeholder="অপশন খ (B)" class="px-3 py-2 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-indigo-500">
-                            <input type="text" id="new-opt-2" placeholder="অপশন গ (C)" class="px-3 py-2 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-indigo-500">
-                            <input type="text" id="new-opt-3" placeholder="অপশন ঘ (D)" class="px-3 py-2 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                            <input type="text" id="new-opt-0" placeholder="অপশন ক (A)"
+                                class="px-3 py-2 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                            <input type="text" id="new-opt-1" placeholder="অপশন খ (B)"
+                                class="px-3 py-2 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                            <input type="text" id="new-opt-2" placeholder="অপশন গ (C)"
+                                class="px-3 py-2 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                            <input type="text" id="new-opt-3" placeholder="অপশন ঘ (D)"
+                                class="px-3 py-2 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-indigo-500">
                         </div>
                         <div class="flex flex-wrap items-center justify-between gap-3">
                             <div class="flex items-center gap-2">
                                 <label class="text-sm font-semibold text-slate-700">সঠিক উত্তর:</label>
-                                <select id="new-q-correct" class="px-3 py-2 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                                <select id="new-q-correct"
+                                    class="px-3 py-2 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-indigo-500">
                                     <option value="0">অপশন ক (A)</option>
                                     <option value="1">অপশন খ (B)</option>
                                     <option value="2">অপশন গ (C)</option>
                                     <option value="3">অপশন ঘ (D)</option>
                                 </select>
                             </div>
-                            <button onclick="addNewQuestion()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-5 py-2 rounded-lg transition">
+                            <button type="button" onclick="addNewQuestion()"
+                                class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-5 py-2 rounded-lg transition">
                                 <i class="fa-solid fa-plus mr-1"></i> প্রশ্ন যোগ করুন
                             </button>
                         </div>
                     </div>
                 </div>
 
-                <!-- Question List -->
                 <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
-                    <h3 class="font-bold text-slate-800 border-b pb-2">বর্তমান প্রশ্নসমূহ (<span id="admin-q-count">0</span>টি)</h3>
+                    <h3 class="font-bold text-slate-800 border-b pb-2">বর্তমান প্রশ্নসমূহ (<span
+                            id="admin-q-count">0</span>টি)</h3>
                     <div id="admin-questions-list" class="space-y-3"></div>
                 </div>
             </div>
@@ -366,7 +468,7 @@
     <!-- Application Logic -->
     <script>
         // =========================================================================
-        // 🔥 STEP 1: FIREBASE CONFIGURATION (সবার রেজাল্ট এক জায়গায় পেতে এখানে বসান)
+        // 🔥 FIREBASE CONFIGURATION
         // =========================================================================
         const firebaseConfig = {
             apiKey: "AIzaSyDgCUFpRJIe14PMyHeIPGPcz0Y56cTdNAM",
@@ -377,22 +479,6 @@
             messagingSenderId: "286791097826",
             appId: "1:286791097826:web:7826e82b29874556cd2dbb"
         };
-
-        let isCloudMode = false;
-        let db = null;
-
-        if (firebaseConfig.apiKey && firebaseConfig.databaseURL) {
-            try {
-                firebase.initializeApp(firebaseConfig);
-                db = firebase.database();
-                isCloudMode = true;
-                const badge = document.getElementById('cloud-status-badge');
-                badge.className = "text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-semibold";
-                badge.innerHTML = '<i class="fa-solid fa-cloud-check"></i> ক্লাউড লাইভ';
-            } catch (err) {
-                console.error("Firebase init failed:", err);
-            }
-        }
 
         const DEFAULT_SETTINGS = {
             title: "HSC ICT - অধ্যায়ভিত্তিক MCQ পরীক্ষা",
@@ -434,9 +520,40 @@
             }
         ];
 
-        let settings = JSON.parse(localStorage.getItem('lws_exam_settings')) || DEFAULT_SETTINGS;
-        let questions = JSON.parse(localStorage.getItem('lws_exam_questions')) || DEFAULT_QUESTIONS;
-        let results = JSON.parse(localStorage.getItem('lws_exam_results')) || [];
+        function safeJSONParse(key, fallback) {
+            try {
+                const raw = localStorage.getItem(key);
+                if (!raw) return fallback;
+                const parsed = JSON.parse(raw);
+                return parsed ?? fallback;
+            } catch (e) {
+                return fallback;
+            }
+        }
+
+        let isCloudMode = false;
+        let db = null;
+
+        try {
+            if (window.firebase && firebaseConfig.apiKey && firebaseConfig.databaseURL) {
+                firebase.initializeApp(firebaseConfig);
+                db = firebase.database();
+                isCloudMode = true;
+                const badge = document.getElementById('cloud-status-badge');
+                if (badge) {
+                    badge.className = "text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-semibold";
+                    badge.innerHTML = '<i class="fa-solid fa-cloud-check"></i> ক্লাউড লাইভ';
+                }
+            }
+        } catch (err) {
+            console.warn("Firebase init skipped:", err);
+        }
+
+        let settings = Object.assign({}, DEFAULT_SETTINGS, safeJSONParse('lws_exam_settings', {}));
+        let questions = safeJSONParse('lws_exam_questions', DEFAULT_QUESTIONS);
+        if (!Array.isArray(questions) || questions.length === 0) questions = [...DEFAULT_QUESTIONS];
+        let results = safeJSONParse('lws_exam_results', []);
+        if (!Array.isArray(results)) results = [];
 
         let currentStudent = null;
         let activeQuestions = [];
@@ -447,12 +564,39 @@
         let tabWarnings = 0;
         const MAX_WARNINGS = 3;
 
+        function notify(opts) {
+            if (window.Swal && typeof Swal.fire === 'function') {
+                return Swal.fire(opts);
+            }
+            if (opts.showCancelButton) {
+                return Promise.resolve({
+                    isConfirmed: window.confirm(`${opts.title || ''}
+${opts.text || ''}`)
+                });
+            }
+            window.alert(`${opts.title || ''}
+${opts.text || ''}`);
+            return Promise.resolve({ isConfirmed: true });
+        }
+
+        function showLandingError(msg) {
+            const el = document.getElementById('landing-error-msg');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.remove('hidden');
+        }
+
+        function clearLandingError() {
+            const el = document.getElementById('landing-error-msg');
+            if (el) el.classList.add('hidden');
+        }
+
         async function fetchAllDataFromCloud() {
-            if (!isCloudMode) return;
+            if (!isCloudMode || !db) return;
             try {
                 const sSnap = await db.ref('exam_settings').once('value');
                 if (sSnap.exists()) {
-                    settings = sSnap.val();
+                    settings = Object.assign({}, DEFAULT_SETTINGS, sSnap.val());
                     localStorage.setItem('lws_exam_settings', JSON.stringify(settings));
                 } else {
                     await db.ref('exam_settings').set(settings);
@@ -468,7 +612,7 @@
 
                 const rSnap = await db.ref('exam_results').once('value');
                 if (rSnap.exists()) {
-                    results = Object.values(rSnap.val()).sort((a, b) => b.id - a.id);
+                    results = Object.values(rSnap.val()).sort((a, b) => (b.id || 0) - (a.id || 0));
                 } else {
                     results = [];
                 }
@@ -486,89 +630,84 @@
 
         async function saveQuestionsToCloud() {
             localStorage.setItem('lws_exam_questions', JSON.stringify(questions));
-            if (isCloudMode) {
+            if (isCloudMode && db) {
                 const qObj = {};
                 questions.forEach(q => { qObj[q.id] = q; });
                 await db.ref('exam_questions').set(qObj);
             }
         }
 
-        updateLandingMeta();
-        if (isCloudMode) {
-            fetchAllDataFromCloud();
-            db.ref('exam_results').on('value', (snap) => {
-                if (snap.exists()) {
-                    results = Object.values(snap.val()).sort((a, b) => b.id - a.id);
-                } else {
-                    results = [];
-                }
-                if (!document.getElementById('section-admin').classList.contains('hidden')) {
-                    renderResultsTable();
-                }
-            });
-        }
-
-        document.addEventListener('contextmenu', e => { if (isExamActive) e.preventDefault(); });
-        document.addEventListener('copy', e => {
-            if (isExamActive) {
-                e.preventDefault();
-                Swal.fire({ toast: true, position: 'top-end', icon: 'warning', title: 'পরীক্ষা চলাকালীন কপি করা নিষিদ্ধ!', showConfirmButton: false, timer: 2000 });
-            }
-        });
-        document.addEventListener('visibilitychange', () => {
-            if (document.hidden && isExamActive) {
-                tabWarnings++;
-                document.getElementById('tab-warning-badge').classList.remove('hidden');
-                document.getElementById('tab-warning-count').innerText = tabWarnings;
-
-                if (tabWarnings >= MAX_WARNINGS) {
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'পরীক্ষা অটো-সাবমিট হয়েছে!',
-                        text: 'আপনি ৩ বারের বেশি ট্যাব পরিবর্তন বা মিনিমাইজ করেছেন।',
-                        allowOutsideClick: false
-                    }).then(() => submitExam('ট্যাব পরিবর্তনের সীমা অতিক্রম করায় অটো-সাবমিট হয়েছে'));
-                } else {
-                    Swal.fire({
-                        icon: 'warning',
-                        title: `সতর্কতা! (${tabWarnings}/${MAX_WARNINGS})`,
-                        text: 'পরীক্ষা চলাকালীন অন্য ট্যাবে যাওয়া বা পেজ মিনিমাইজ করা নিষিদ্ধ। আর মাত্র ' + (MAX_WARNINGS - tabWarnings) + ' বার করলে পরীক্ষা অটো-সাবমিট হয়ে যাবে।'
-                    });
-                }
-            }
-        });
-
         function escapeHTML(str) {
-            return String(str).replace(/[&<>'"]/g, 
+            return String(str ?? '').replace(/[&<>'"]/g,
                 tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
             );
         }
 
         function updateLandingMeta() {
-            document.getElementById('landing-exam-title').innerText = settings.title;
-            document.getElementById('pdf-exam-name').innerText = settings.title;
-            document.getElementById('meta-total-q').innerText = questions.length;
-            document.getElementById('meta-duration').innerText = settings.duration;
-            document.getElementById('meta-total-marks').innerText = questions.length;
+            document.getElementById('landing-exam-title').textContent = settings.title;
+            document.getElementById('pdf-exam-name').textContent = settings.title;
+            document.getElementById('meta-total-q').textContent = questions.length;
+            document.getElementById('meta-duration').textContent = settings.duration;
+            document.getElementById('meta-total-marks').textContent = questions.length;
         }
 
-        document.getElementById('start-exam-form').addEventListener('submit', function(e) {
-            e.preventDefault();
-            const name = document.getElementById('student-name').value.trim();
-            const roll = document.getElementById('student-roll').value.trim();
+        function bindEvents() {
+            const form = document.getElementById('start-exam-form');
+            if (form) {
+                form.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    clearLandingError();
+                    const nameInput = document.getElementById('student-name');
+                    const rollInput = document.getElementById('student-roll');
+                    const name = (nameInput ? nameInput.value : '').trim();
+                    const roll = (rollInput ? rollInput.value : '').trim();
 
-            if (!name || !roll) {
-                Swal.fire('ত্রুটি', 'অনুগ্রহ করে নাম এবং রোল নম্বর উভয়ই দিন।', 'error');
-                return;
-            }
-            if (questions.length === 0) {
-                Swal.fire('দুঃখিত', 'বর্তমানে কোনো প্রশ্ন যুক্ত করা নেই। শিক্ষকের সাথে যোগাযোগ করুন।', 'info');
-                return;
+                    if (!name || !roll) {
+                        showLandingError('অনুগ্রহ করে নাম এবং রোল নম্বর উভয়ই দিন।');
+                        return;
+                    }
+                    if (!Array.isArray(questions) || questions.length === 0) {
+                        showLandingError('বর্তমানে কোনো প্রশ্ন যুক্ত করা নেই। শিক্ষকের সাথে যোগাযোগ করুন।');
+                        return;
+                    }
+
+                    currentStudent = { name, roll, startTime: new Date().toLocaleTimeString('bn-BD') };
+                    startExam();
+                });
             }
 
-            currentStudent = { name, roll, startTime: new Date().toLocaleTimeString('bn-BD') };
-            startExam();
-        });
+            document.addEventListener('contextmenu', e => { if (isExamActive) e.preventDefault(); });
+            document.addEventListener('copy', e => {
+                if (isExamActive) {
+                    e.preventDefault();
+                    if (window.Swal) {
+                        Swal.fire({ toast: true, position: 'top-end', icon: 'warning', title: 'পরীক্ষা চলাকালীন কপি করা নিষিদ্ধ!', showConfirmButton: false, timer: 2000 });
+                    }
+                }
+            });
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden && isExamActive) {
+                    tabWarnings++;
+                    document.getElementById('tab-warning-badge').classList.remove('hidden');
+                    document.getElementById('tab-warning-count').textContent = tabWarnings;
+
+                    if (tabWarnings >= MAX_WARNINGS) {
+                        notify({
+                            icon: 'error',
+                            title: 'পরীক্ষা অটো-সাবমিট হয়েছে!',
+                            text: 'আপনি ৩ বারের বেশি ট্যাব পরিবর্তন বা মিনিমাইজ করেছেন।',
+                            allowOutsideClick: false
+                        }).then(() => submitExam('ট্যাব পরিবর্তনের সীমা অতিক্রম করায় অটো-সাবমিট হয়েছে'));
+                    } else {
+                        notify({
+                            icon: 'warning',
+                            title: `সতর্কতা! (${tabWarnings}/${MAX_WARNINGS})`,
+                            text: 'পরীক্ষা চলাকালীন অন্য ট্যাবে যাওয়া বা পেজ মিনিমাইজ করা নিষিদ্ধ। আর মাত্র ' + (MAX_WARNINGS - tabWarnings) + ' বার করলে পরীক্ষা অটো-সাবমিট হয়ে যাবে।'
+                        });
+                    }
+                }
+            });
+        }
 
         function startExam() {
             isExamActive = true;
@@ -581,10 +720,11 @@
                 activeQuestions.sort(() => Math.random() - 0.5);
             }
 
-            document.getElementById('display-student-name').innerText = currentStudent.name;
-            document.getElementById('display-student-roll').innerText = currentStudent.roll;
+            document.getElementById('display-student-name').textContent = currentStudent.name;
+            document.getElementById('display-student-roll').textContent = currentStudent.roll;
             document.getElementById('section-landing').classList.add('hidden');
             document.getElementById('section-admin').classList.add('hidden');
+            document.getElementById('section-thankyou').classList.add('hidden');
             document.getElementById('admin-nav-btn').classList.add('hidden');
             document.getElementById('section-exam').classList.remove('hidden');
             document.getElementById('nav-timer-container').classList.remove('hidden');
@@ -593,7 +733,7 @@
             renderQuestions();
             updateProgress();
 
-            remainingSeconds = settings.duration * 60;
+            remainingSeconds = Math.max(1, Number(settings.duration) || 5) * 60;
             updateTimerDisplay();
             clearInterval(timerInterval);
             timerInterval = setInterval(() => {
@@ -611,7 +751,7 @@
             const secs = remainingSeconds % 60;
             const display = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
             const el = document.getElementById('timer-display');
-            el.innerText = display;
+            el.textContent = display;
 
             if (remainingSeconds <= 60) {
                 el.classList.remove('text-amber-400');
@@ -635,8 +775,8 @@
                 let optionsHTML = '';
                 q.options.forEach((opt, optIdx) => {
                     optionsHTML += `
-                        <button type="button" 
-                            onclick="selectOption(${q.id}, ${optIdx})" 
+                        <button type="button"
+                            onclick="selectOption(${q.id}, ${optIdx})"
                             id="opt-btn-${q.id}-${optIdx}"
                             class="option-btn q-group-${q.id} w-full text-left p-3.5 rounded-xl border border-slate-200 bg-white hover:bg-indigo-50 hover:border-indigo-300 flex items-center gap-3 text-sm sm:text-base">
                             <span class="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 font-bold flex items-center justify-center shrink-0 border border-slate-200" id="opt-label-${q.id}-${optIdx}">
@@ -664,8 +804,8 @@
             });
         }
 
-        window.selectOption = function(questionId, selectedIdx) {
-            if (!isExamActive || studentAnswers.hasOwnProperty(questionId)) return;
+        window.selectOption = function (questionId, selectedIdx) {
+            if (!isExamActive || Object.prototype.hasOwnProperty.call(studentAnswers, questionId)) return;
             studentAnswers[questionId] = selectedIdx;
 
             const buttons = document.querySelectorAll(`.q-group-${questionId}`);
@@ -695,14 +835,14 @@
             const answered = Object.keys(studentAnswers).length;
             const total = activeQuestions.length;
             const pct = total > 0 ? (answered / total) * 100 : 0;
-            document.getElementById('progress-text').innerText = `${answered} / ${total}`;
+            document.getElementById('progress-text').textContent = `${answered} / ${total}`;
             document.getElementById('progress-bar').style.width = `${pct}%`;
         }
 
-        window.confirmSubmitExam = function() {
+        window.confirmSubmitExam = function () {
             const answered = Object.keys(studentAnswers).length;
             const total = activeQuestions.length;
-            Swal.fire({
+            notify({
                 title: 'পরীক্ষা সাবমিট করতে চান?',
                 text: `আপনি ${total}টি প্রশ্নের মধ্যে ${answered}টির উত্তর দিয়েছেন।`,
                 icon: 'question',
@@ -729,7 +869,7 @@
             const detailedAnswers = [];
 
             questions.forEach(q => {
-                const userAns = studentAnswers.hasOwnProperty(q.id) ? studentAnswers[q.id] : null;
+                const userAns = Object.prototype.hasOwnProperty.call(studentAnswers, q.id) ? studentAnswers[q.id] : null;
                 if (userAns === null) unansweredCount++;
                 else if (userAns === q.correct) correctCount++;
                 else wrongCount++;
@@ -757,7 +897,7 @@
                 details: detailedAnswers
             };
 
-            if (isCloudMode) {
+            if (isCloudMode && db) {
                 try {
                     await db.ref(`exam_results/${recordId}`).set(record);
                 } catch (err) {
@@ -773,16 +913,17 @@
             document.getElementById('admin-nav-btn').classList.remove('hidden');
             document.getElementById('section-thankyou').classList.remove('hidden');
 
-            document.getElementById('submit-reason-text').innerText = reasonText;
-            document.getElementById('ty-name').innerText = record.name;
-            document.getElementById('ty-roll').innerText = record.roll;
-            document.getElementById('ty-answered').innerText = `${correctCount + wrongCount} / ${questions.length}`;
-            document.getElementById('ty-time').innerText = record.time;
+            document.getElementById('submit-reason-text').textContent = reasonText;
+            document.getElementById('ty-name').textContent = record.name;
+            document.getElementById('ty-roll').textContent = record.roll;
+            document.getElementById('ty-answered').textContent = `${correctCount + wrongCount} / ${questions.length}`;
+            document.getElementById('ty-time').textContent = record.time;
         }
 
-        window.resetToLanding = function() {
+        window.resetToLanding = function () {
             isExamActive = false;
             clearInterval(timerInterval);
+            clearLandingError();
             document.getElementById('section-exam').classList.add('hidden');
             document.getElementById('section-thankyou').classList.add('hidden');
             document.getElementById('section-admin').classList.add('hidden');
@@ -794,26 +935,51 @@
             updateLandingMeta();
         };
 
-        window.openAdminAuth = function() {
-            Swal.fire({
-                title: 'অ্যাডমিন / টিচার লগইন',
-                input: 'password',
-                inputLabel: 'পাসওয়ার্ড দিন (ডিফল্ট: admin123)',
-                inputPlaceholder: 'পাসওয়ার্ড...',
-                showCancelButton: true,
-                confirmButtonText: 'লগইন',
-                cancelButtonText: 'বাতিল',
-                confirmButtonColor: '#4f46e5'
-            }).then((res) => {
-                if (res.isConfirmed) {
-                    if (res.value === settings.adminPass) {
-                        openAdminDashboard();
-                    } else {
-                        Swal.fire('ভুল পাসওয়ার্ড!', 'সঠিক পাসওয়ার্ড দিয়ে চেষ্টা করুন।', 'error');
+        // Admin Login (SweetAlert2 + guaranteed fallback modal)
+        window.openAdminAuth = function () {
+            if (window.Swal && typeof Swal.fire === 'function') {
+                Swal.fire({
+                    title: 'অ্যাডমিন / টিচার লগইন',
+                    input: 'password',
+                    inputLabel: 'পাসওয়ার্ড দিন (ডিফল্ট: admin123)',
+                    inputPlaceholder: 'পাসওয়ার্ড...',
+                    showCancelButton: true,
+                    confirmButtonText: 'লগইন',
+                    cancelButtonText: 'বাতিল',
+                    confirmButtonColor: '#4f46e5'
+                }).then((res) => {
+                    if (res.isConfirmed) {
+                        verifyAdminPassword(res.value);
                     }
+                });
+            } else {
+                const modal = document.getElementById('fallback-admin-modal');
+                const input = document.getElementById('fallback-admin-pass');
+                if (modal && input) {
+                    input.value = '';
+                    modal.classList.remove('hidden');
+                    input.focus();
                 }
-            });
+            }
         };
+
+        window.closeFallbackAdminModal = function () {
+            document.getElementById('fallback-admin-modal').classList.add('hidden');
+        };
+
+        window.submitFallbackAdminModal = function () {
+            const val = document.getElementById('fallback-admin-pass').value;
+            closeFallbackAdminModal();
+            verifyAdminPassword(val);
+        };
+
+        function verifyAdminPassword(value) {
+            if (String(value || '').trim() === String(settings.adminPass || 'admin123').trim()) {
+                openAdminDashboard();
+            } else {
+                notify({ icon: 'error', title: 'ভুল পাসওয়ার্ড!', text: 'সঠিক পাসওয়ার্ড দিয়ে চেষ্টা করুন।' });
+            }
+        }
 
         function openAdminDashboard() {
             document.getElementById('section-landing').classList.add('hidden');
@@ -827,7 +993,7 @@
             loadSettingsForm();
         }
 
-        window.switchAdminTab = function(tab) {
+        window.switchAdminTab = function (tab) {
             if (tab === 'results') {
                 document.getElementById('admin-tab-results').classList.remove('hidden');
                 document.getElementById('admin-tab-questions').classList.add('hidden');
@@ -844,8 +1010,8 @@
         function renderResultsTable() {
             const tbody = document.getElementById('results-table-body');
             tbody.innerHTML = '';
-            document.getElementById('admin-total-students').innerText = results.length;
-            document.getElementById('pdf-date').innerText = new Date().toLocaleDateString('bn-BD', { year: 'numeric', month: 'long', day: 'numeric' });
+            document.getElementById('admin-total-students').textContent = results.length;
+            document.getElementById('pdf-date').textContent = new Date().toLocaleDateString('bn-BD', { year: 'numeric', month: 'long', day: 'numeric' });
 
             if (results.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="8" class="p-6 text-center text-slate-400">এখনো কোনো শিক্ষার্থী পরীক্ষা দেয়নি।</td></tr>`;
@@ -862,9 +1028,9 @@
                     <td class="p-3 text-center font-bold text-red-600">${r.wrong}</td>
                     <td class="p-3 text-center text-slate-500">${r.unanswered}</td>
                     <td class="p-3 text-center font-extrabold text-indigo-700">${r.score} / ${r.total}</td>
-                    <td class="p-3 text-center text-xs text-slate-500">${r.time}</td>
+                    <td class="p-3 text-center text-xs text-slate-500">${escapeHTML(r.time)}</td>
                     <td class="p-3 text-center no-pdf">
-                        <button onclick="viewStudentDetails(${idx})" class="text-xs bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold px-3 py-1 rounded-lg border border-indigo-200">
+                        <button type="button" onclick="viewStudentDetails(${idx})" class="text-xs bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold px-3 py-1 rounded-lg border border-indigo-200">
                             উত্তরপত্র
                         </button>
                     </td>
@@ -873,21 +1039,22 @@
             });
         }
 
-        window.viewStudentDetails = function(idx) {
+        window.viewStudentDetails = function (idx) {
             const r = results[idx];
+            if (!r) return;
             const optLabels = ['ক', 'খ', 'গ', 'ঘ'];
             let html = `<div class="text-left max-h-96 overflow-y-auto space-y-3 text-sm pr-2">`;
-            r.details.forEach((d, i) => {
+            (r.details || []).forEach((d, i) => {
                 const isCorrect = d.selected === d.correct;
-                const statusBadge = d.selected === null 
+                const statusBadge = d.selected === null
                     ? `<span class="text-slate-500 font-semibold">(উত্তর দেয়নি)</span>`
-                    : isCorrect 
+                    : isCorrect
                         ? `<span class="text-emerald-600 font-bold"><i class="fa-solid fa-check"></i> সঠিক</span>`
                         : `<span class="text-red-600 font-bold"><i class="fa-solid fa-xmark"></i> ভুল</span>`;
-                
+
                 html += `
                     <div class="p-3 rounded-lg border ${d.selected === null ? 'border-slate-200 bg-slate-50' : isCorrect ? 'border-emerald-200 bg-emerald-50' : 'border-red-200 bg-red-50'}">
-                        <div class="font-bold text-slate-800 mb-1">${i+1}. ${escapeHTML(d.question)} ${statusBadge}</div>
+                        <div class="font-bold text-slate-800 mb-1">${i + 1}. ${escapeHTML(d.question)} ${statusBadge}</div>
                         <div class="text-xs text-slate-700">শিক্ষার্থীর উত্তর: <strong>${d.selected !== null ? optLabels[d.selected] + ') ' + escapeHTML(d.options[d.selected]) : 'নেই'}</strong></div>
                         <div class="text-xs text-emerald-700">সঠিক উত্তর: <strong>${optLabels[d.correct]}) ${escapeHTML(d.options[d.correct])}</strong></div>
                     </div>
@@ -895,7 +1062,7 @@
             });
             html += `</div>`;
 
-            Swal.fire({
+            notify({
                 title: `${escapeHTML(r.name)} (রোল: ${escapeHTML(r.roll)})`,
                 html: html,
                 width: '650px',
@@ -903,17 +1070,21 @@
             });
         };
 
-        window.exportResultsPDF = function() {
+        window.exportResultsPDF = function () {
             const element = document.getElementById('pdf-export-area');
+            if (!window.html2pdf) {
+                window.print();
+                return;
+            }
             const noPdfCols = element.querySelectorAll('.no-pdf');
             noPdfCols.forEach(el => el.style.display = 'none');
 
             const opt = {
-                margin:       0.4,
-                filename:     `Result_Sheet_${new Date().toISOString().slice(0,10)}.pdf`,
-                image:        { type: 'jpeg', quality: 0.98 },
-                html2canvas:  { scale: 2, useCORS: true },
-                jsPDF:        { unit: 'in', format: 'a4', orientation: 'portrait' }
+                margin: 0.4,
+                filename: `Result_Sheet_${new Date().toISOString().slice(0, 10)}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true },
+                jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
             };
 
             html2pdf().set(opt).from(element).save().then(() => {
@@ -921,24 +1092,22 @@
             });
         };
 
-        window.exportResultsCSV = function() {
-            if (results.length === 0) return Swal.fire('খালি', 'ডাউনলোড করার মতো কোনো রেজাল্ট নেই।', 'info');
-            let csv = "﻿রোল,শিক্ষার্থীর নাম,সঠিক,ভুল,উত্তর দেয়নি,প্রাপ্ত মার্ক,মোট মার্ক,সময়
-";
+        window.exportResultsCSV = function () {
+            if (results.length === 0) return notify({ title: 'খালি', text: 'ডাউনলোড করার মতো কোনো রেজাল্ট নেই।', icon: 'info' });
+            let csv = "\uFEFFরোল,শিক্ষার্থীর নাম,সঠিক,ভুল,উত্তর দেয়নি,প্রাপ্ত মার্ক,মোট মার্ক,সময়\n";
             results.forEach(r => {
-                csv += `"${r.roll}","${r.name}",${r.correct},${r.wrong},${r.unanswered},${r.score},${r.total},"${r.time}"
-`;
+                csv += `"${r.roll}","${r.name}",${r.correct},${r.wrong},${r.unanswered},${r.score},${r.total},"${r.time}"\n`;
             });
             const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `MCQ_Results_${new Date().toISOString().slice(0,10)}.csv`;
+            a.download = `MCQ_Results_${new Date().toISOString().slice(0, 10)}.csv`;
             a.click();
         };
 
-        window.clearAllResults = async function() {
-            Swal.fire({
+        window.clearAllResults = function () {
+            notify({
                 title: 'সব রেজাল্ট মুছে ফেলবেন?',
                 text: 'এটি আর ফিরিয়ে আনা যাবে না!',
                 icon: 'warning',
@@ -949,7 +1118,7 @@
                 if (res.isConfirmed) {
                     results = [];
                     localStorage.setItem('lws_exam_results', JSON.stringify(results));
-                    if (isCloudMode) await db.ref('exam_results').remove();
+                    if (isCloudMode && db) await db.ref('exam_results').remove();
                     renderResultsTable();
                 }
             });
@@ -958,27 +1127,27 @@
         function loadSettingsForm() {
             document.getElementById('setting-title').value = settings.title;
             document.getElementById('setting-duration').value = settings.duration;
-            document.getElementById('setting-shuffle').checked = settings.shuffle;
+            document.getElementById('setting-shuffle').checked = Boolean(settings.shuffle);
             document.getElementById('setting-password').value = '';
         }
 
-        window.saveExamSettings = async function() {
+        window.saveExamSettings = async function () {
             settings.title = document.getElementById('setting-title').value.trim() || settings.title;
-            settings.duration = parseInt(document.getElementById('setting-duration').value) || 5;
+            settings.duration = parseInt(document.getElementById('setting-duration').value, 10) || 5;
             settings.shuffle = document.getElementById('setting-shuffle').checked;
             const newPass = document.getElementById('setting-password').value.trim();
             if (newPass) settings.adminPass = newPass;
 
             localStorage.setItem('lws_exam_settings', JSON.stringify(settings));
-            if (isCloudMode) await db.ref('exam_settings').set(settings);
+            if (isCloudMode && db) await db.ref('exam_settings').set(settings);
             updateLandingMeta();
-            Swal.fire('সেভ হয়েছে!', 'পরীক্ষার সেটিংস সফলভাবে আপডেট হয়েছে।', 'success');
+            notify({ title: 'সেভ হয়েছে!', text: 'পরীক্ষার সেটিংস সফলভাবে আপডেট হয়েছে।', icon: 'success' });
         };
 
         function renderAdminQuestions() {
             const container = document.getElementById('admin-questions-list');
             container.innerHTML = '';
-            document.getElementById('admin-q-count').innerText = questions.length;
+            document.getElementById('admin-q-count').textContent = questions.length;
             const optLabels = ['ক', 'খ', 'গ', 'ঘ'];
 
             questions.forEach((q, idx) => {
@@ -991,7 +1160,7 @@
                             ${q.options.map((o, i) => `<span class="${i === q.correct ? 'text-emerald-700 font-bold' : ''}">${optLabels[i]}) ${escapeHTML(o)}</span>`).join('')}
                         </div>
                     </div>
-                    <button onclick="deleteQuestion(${q.id})" class="text-red-500 hover:text-red-700 text-sm p-1.5" title="মুছে ফেলুন">
+                    <button type="button" onclick="deleteQuestion(${q.id})" class="text-red-500 hover:text-red-700 text-sm p-1.5" title="মুছে ফেলুন">
                         <i class="fa-solid fa-trash"></i>
                     </button>
                 `;
@@ -999,16 +1168,16 @@
             });
         }
 
-        window.addNewQuestion = async function() {
+        window.addNewQuestion = async function () {
             const qText = document.getElementById('new-q-text').value.trim();
             const o0 = document.getElementById('new-opt-0').value.trim();
             const o1 = document.getElementById('new-opt-1').value.trim();
             const o2 = document.getElementById('new-opt-2').value.trim();
             const o3 = document.getElementById('new-opt-3').value.trim();
-            const correct = parseInt(document.getElementById('new-q-correct').value);
+            const correct = parseInt(document.getElementById('new-q-correct').value, 10);
 
             if (!qText || !o0 || !o1 || !o2 || !o3) {
-                return Swal.fire('অসম্পূর্ণ তথ্য', 'প্রশ্ন এবং চারটি অপশনই পূরণ করুন।', 'warning');
+                return notify({ title: 'অসম্পূর্ণ তথ্য', text: 'প্রশ্ন এবং চারটি অপশনই পূরণ করুন।', icon: 'warning' });
             }
 
             questions.push({
@@ -1026,15 +1195,32 @@
             document.getElementById('new-opt-3').value = '';
             renderAdminQuestions();
             updateLandingMeta();
-            Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'নতুন প্রশ্ন যোগ হয়েছে!', showConfirmButton: false, timer: 1500 });
+            if (window.Swal) {
+                Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'নতুন প্রশ্ন যোগ হয়েছে!', showConfirmButton: false, timer: 1500 });
+            }
         };
 
-        window.deleteQuestion = async function(id) {
+        window.deleteQuestion = async function (id) {
             questions = questions.filter(q => q.id !== id);
             await saveQuestionsToCloud();
             renderAdminQuestions();
             updateLandingMeta();
         };
+
+        document.addEventListener('DOMContentLoaded', function () {
+            bindEvents();
+            updateLandingMeta();
+            if (isCloudMode && db) {
+                fetchAllDataFromCloud();
+                db.ref('exam_results').on('value', (snap) => {
+                    results = snap.exists() ? Object.values(snap.val()).sort((a, b) => (b.id || 0) - (a.id || 0)) : [];
+                    if (!document.getElementById('section-admin').classList.contains('hidden')) {
+                        renderResultsTable();
+                    }
+                });
+            }
+        });
     </script>
 </body>
+
 </html>
